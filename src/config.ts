@@ -9,12 +9,13 @@ import battleOfTheRimImg from "../src/images/BattleOfTheRim.png"
 import lightAWayImg from "../src/images/LightAway.jpg"
 import caveboyGoImg from "../src/images/CaveboyGO.jpg"
 import profilePicture from "../src/images/profile.jpg"
+import eleGemImg from "../src/images/elegem.png"
 
 export const siteConfig = {
   name: "Ooi Say Chong",
   title: "Senior Game Developer",
   profilePicture: profilePicture,
-  description: "Portfolio website of Ryan Fitzgerald",
+  description: "Portfolio website of Ooi Say Chong",
   accentColor: "#1d4ed8",
   social: {
     email: "saychong1991@hotmail.com",
@@ -213,6 +214,23 @@ export const siteConfig = {
       ],
       skills: ["Unity", "Android", "iOS"],
       trailer: "https://www.youtube.com/watch?v=lskJ1a9toLY",
+    },
+    {
+      name: "EleGem",
+      image: eleGemImg,
+      role: "Solo Hobby Project",
+      description:
+        "A match 3 game. With a new twist",
+      bullets:
+      [
+        "Made the game because for the love of the puzzle genre",
+        "First game made in godot",
+        "Did everything on my own",
+      ],
+      links: [
+        { label: "itch.io", url: "https://limedhoney.itch.io/elegem" },
+      ],
+      skills: ["Godot"],
     },
   ],
   experience: [
