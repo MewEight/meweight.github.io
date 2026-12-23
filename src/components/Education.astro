@@ -5,56 +5,79 @@ const hasEducation = siteConfig.education && siteConfig.education.length > 0;
 
 {
   hasEducation && (
-    <section id="education" class="p-8 sm:p-12 md:p-16 lg:p-24">
-      <div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-          <div class="lg:col-span-4">
-            <h2 class="text-3xl sm:text-4xl md:text-5xl xl:text-7xl font-bold text-gray-900">
+    <>
+      <div class="section-rule max-w-7xl mx-auto" />
+      <section
+        id="education"
+        class="scroll-mt-24 max-w-7xl mx-auto px-6 sm:px-8 py-20 sm:py-28"
+      >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div class="lg:col-span-4 min-w-0" data-reveal>
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent-color)]">
+              04 // Foundation
+            </p>
+            <h2 class="mt-3 font-display font-bold tracking-[-0.02em] leading-[1.12] text-3xl sm:text-4xl xl:text-[2.75rem] text-white">
               Education
             </h2>
             <div
-              class="w-[75px] h-[5px] mt-2 rounded-full"
-              style={`background-color: ${siteConfig.accentColor}`}
+              class="mt-4 h-1 w-14 rounded-full"
+              style="background-color: var(--accent-color);"
             />
           </div>
 
-          <div class="lg:col-span-8">
-            <div class="space-y-8">
-              {siteConfig.education.map((edu) => (
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-5 md:p-6 hover:shadow-md transition-shadow duration-300">
-                  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4">
-                    <div>
-                      <h3 class="text-lg sm:text-xl font-semibold text-gray-900">
-                        {edu.degree}
-                      </h3>
-                      <p
-                        class="text-base sm:text-lg"
-                        style={`color: ${siteConfig.accentColor}`}
-                      >
-                        {edu.school}
-                      </p>
-                    </div>
-                    <span class="text-xs sm:text-sm text-gray-500 mt-2 sm:mt-0">
-                      {edu.dateRange}
-                    </span>
+          <div class="lg:col-span-8 min-w-0 space-y-6" data-reveal>
+            {siteConfig.education.map((edu) => (
+              <div class="studio-card spotlight-card rounded-2xl p-6 sm:p-8 transition-colors duration-300">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-white/[0.08]">
+                  <div class="min-w-0">
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-white tracking-tight leading-snug">
+                      {edu.degree}
+                    </h3>
+                    <p
+                      class="mt-1.5 font-mono text-sm sm:text-base"
+                      style="color: var(--accent-color);"
+                    >
+                      {edu.school}
+                    </p>
                   </div>
-
-                  <ul class="space-y-2">
-                    {edu.achievements.map((achievement) => (
-                      <li class="flex items-start">
-                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-gray-400 mt-2 mr-3 flex-shrink-0" />
-                        <span class="text-sm sm:text-base text-gray-600">
-                          {achievement}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <span class="shrink-0 self-start px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] font-mono text-xs text-white/80 whitespace-nowrap">
+                    {edu.dateRange}
+                  </span>
                 </div>
-              ))}
-            </div>
+
+                {edu.achievements && edu.achievements.length > 0 && (
+                  <div class="mt-6">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)] mb-3.5">
+                      Honors &amp; Awards
+                    </p>
+                    <div class="flex flex-wrap gap-2.5">
+                      {edu.achievements.map((achievement) => (
+                        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white/90">
+                          <svg
+                            class="w-4 h-4 shrink-0"
+                            style="color: var(--accent-color);"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M12 15l-3.5 2 1-4L6.5 10l4-.5L12 6l1.5 3.5 4 .5-3 3 1 4z"
+                            />
+                          </svg>
+                          <span>{achievement}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }

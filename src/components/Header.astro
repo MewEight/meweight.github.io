@@ -4,75 +4,251 @@ import { siteConfig } from "../config";
 const hasProjects = siteConfig.projects && siteConfig.projects.length > 0;
 const hasExperience = siteConfig.experience && siteConfig.experience.length > 0;
 const hasEducation = siteConfig.education && siteConfig.education.length > 0;
+
+const initials = siteConfig.name
+  .split(" ")
+  .map((part) => part[0])
+  .slice(0, 3)
+  .join("");
+
+const navItems = [
+  { id: "about", index: "01", label: "About", show: true },
+  { id: "projects", index: "02", label: "Games", show: hasProjects },
+  { id: "experience", index: "03", label: "Experience", show: hasExperience },
+  { id: "education", index: "04", label: "Education", show: hasEducation },
+].filter((item) => item.show);
 ---
 
 <header
   id="header"
-  class="fixed top-0 left-0 right-0 z-50 hidden md:block transition-all duration-300"
+  class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 no-print"
 >
-  <nav class="max-w-7xl mx-auto px-8 py-4">
-    <ul class="flex items-center gap-8 justify-center">
-      <li>
-        <a
-          href="#about"
-          class="text-gray-700 hover:text-black transition-colors font-medium"
+  <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-3">
+    <nav
+      id="nav-shell"
+      aria-label="Primary"
+      class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border border-white/[0.07] bg-[#0b0e14]/75 backdrop-blur-xl transition-all duration-300"
+    >
+      <!-- Monogram / Brand -->
+      <a
+        href="#hero"
+        class="group flex items-center gap-2.5 shrink-0 text-sm text-white/90 hover:text-white transition-colors"
+      >
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-lg border font-mono text-[11px] font-semibold transition-transform duration-300 group-hover:scale-105"
+          style="border-color: color-mix(in srgb, var(--accent-color) 55%, transparent); background: color-mix(in srgb, var(--accent-color) 14%, transparent); color: var(--accent-color);"
         >
-          About
-        </a>
-      </li>
-      {
-        hasProjects && (
-          <li>
+          {initials}
+        </span>
+        <span class="font-display font-bold tracking-tight text-sm sm:text-base whitespace-nowrap">
+          {siteConfig.name}
+        </span>
+      </a>
+
+      <!-- Desktop nav links -->
+      <ul class="hidden md:flex items-center gap-1">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={`#${item.id}`}
+                data-nav-link={item.id}
+                class="nav-link group flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)] hover:text-white hover:bg-white/[0.06] transition-all duration-200 whitespace-nowrap"
+              >
+                <span class="text-[10px] text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors">
+                  {item.index}
+                </span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <!-- Right actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="print-resume-btn"
+          title="Print or save as PDF resume"
+          class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono text-[var(--text-secondary)] border border-white/10 bg-white/[0.03] hover:text-white hover:border-white/25 hover:bg-white/[0.07] transition-all cursor-pointer whitespace-nowrap"
+        >
+          <svg
+            class="w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z"
+            ></path>
+          </svg>
+          <span>Resume PDF</span>
+        </button>
+
+        {
+          siteConfig.social?.email && (
             <a
-              href="#projects"
-              class="text-gray-700 hover:text-black transition-colors font-medium"
+              href={`mailto:${siteConfig.social.email}`}
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold text-[#090b10] transition-all duration-200 hover:brightness-110 whitespace-nowrap"
+              style="background-color: var(--accent-color);"
             >
-              Projects
+              <span>Contact</span>
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M7 17L17 7M17 7H8M17 7v9"
+                />
+              </svg>
             </a>
-          </li>
-        )
-      }
-      {
-        hasExperience && (
-          <li>
-            <a
-              href="#experience"
-              class="text-gray-700 hover:text-black transition-colors font-medium"
-            >
-              Experience
-            </a>
-          </li>
-        )
-      }
-      {
-        hasEducation && (
-          <li>
-            <a
-              href="#education"
-              class="text-gray-700 hover:text-black transition-colors font-medium"
-            >
-              Education
-            </a>
-          </li>
-        )
-      }
-    </ul>
-  </nav>
+          )
+        }
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-menu-drawer"
+          aria-label="Toggle navigation menu"
+          class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-white/10 bg-white/[0.04] text-white/85 hover:bg-white/10 transition-colors cursor-pointer"
+        >
+          <svg
+            id="mobile-menu-icon-open"
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg
+            id="mobile-menu-icon-close"
+            class="w-4 h-4 hidden"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown Drawer (only shown when toggled) -->
+    <div
+      id="mobile-menu-drawer"
+      class="hidden md:hidden mt-2 p-2 rounded-2xl border border-white/10 bg-[#0e121a]/95 backdrop-blur-xl shadow-2xl"
+    >
+      <ul class="flex flex-col gap-1">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={`#${item.id}`}
+                data-nav-link={item.id}
+                class="mobile-nav-link nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-mono text-[var(--text-secondary)] hover:text-white hover:bg-white/[0.06] transition-colors"
+              >
+                <span>{item.label}</span>
+                <span class="text-xs text-[var(--text-muted)]">{item.index}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="pt-1 mt-1 border-t border-white/[0.08]">
+          <button
+            type="button"
+            id="mobile-print-btn"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-mono text-[var(--text-secondary)] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+          >
+            <span>Print / Save PDF Resume</span>
+            <span class="text-xs text-[var(--accent-color)]">PDF</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
 </header>
 
 <script>
-  window.addEventListener("scroll", () => {
-    const header = document.getElementById("header");
-    if (window.scrollY > 100) {
-      header?.classList.add("bg-white/80", "backdrop-blur-sm");
+  const navShell = document.getElementById("nav-shell");
+  const printBtn = document.getElementById("print-resume-btn");
+  const mobilePrintBtn = document.getElementById("mobile-print-btn");
+  const mobileBtn = document.getElementById("mobile-menu-btn");
+  const mobileDrawer = document.getElementById("mobile-menu-drawer");
+  const iconOpen = document.getElementById("mobile-menu-icon-open");
+  const iconClose = document.getElementById("mobile-menu-icon-close");
+
+  const updateScrollState = () => {
+    if (!navShell) return;
+    if (window.scrollY > 36) {
+      navShell.classList.add(
+        "bg-[#0d1118]/92",
+        "border-white/14",
+        "shadow-[0_14px_40px_-16px_rgba(0,0,0,0.9)]"
+      );
+      navShell.classList.remove("bg-[#0b0e14]/75", "border-white/[0.07]");
     } else {
-      header?.classList.remove("bg-white/80", "backdrop-blur-sm");
+      navShell.classList.remove(
+        "bg-[#0d1118]/92",
+        "border-white/14",
+        "shadow-[0_14px_40px_-16px_rgba(0,0,0,0.9)]"
+      );
+      navShell.classList.add("bg-[#0b0e14]/75", "border-white/[0.07]");
     }
+  };
+
+  window.addEventListener("scroll", updateScrollState, { passive: true });
+  updateScrollState();
+
+  const closeMobileMenu = () => {
+    mobileDrawer?.classList.add("hidden");
+    mobileBtn?.setAttribute("aria-expanded", "false");
+    iconOpen?.classList.remove("hidden");
+    iconClose?.classList.add("hidden");
+  };
+
+  mobileBtn?.addEventListener("click", () => {
+    const isHidden = mobileDrawer?.classList.contains("hidden");
+    if (isHidden) {
+      mobileDrawer?.classList.remove("hidden");
+      mobileBtn.setAttribute("aria-expanded", "true");
+      iconOpen?.classList.add("hidden");
+      iconClose?.classList.remove("hidden");
+    } else {
+      closeMobileMenu();
+    }
+  });
+
+  document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+    link.addEventListener("click", closeMobileMenu);
+  });
+
+  printBtn?.addEventListener("click", () => window.print());
+  mobilePrintBtn?.addEventListener("click", () => {
+    closeMobileMenu();
+    window.print();
   });
 </script>
 
 <style>
-  html {
-    scroll-behavior: smooth;
+  .nav-link.is-active {
+    color: #ffffff;
+    background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+  }
+  .nav-link.is-active span:first-child {
+    color: var(--accent-color);
   }
 </style>

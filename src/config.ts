@@ -16,7 +16,7 @@ export const siteConfig = {
   title: "Senior Game Developer",
   profilePicture: profilePicture,
   description: "Portfolio website of Ooi Say Chong",
-  accentColor: "#1d4ed8",
+  accentColor: "#f59e0b",
   social: {
     email: "saychong1991@hotmail.com",
     linkedin: "https://www.linkedin.com/in/say-chong-ooi-040412b0/",

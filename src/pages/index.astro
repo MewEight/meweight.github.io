@@ -8,32 +8,267 @@ import Education from "../components/Education.astro";
 import Footer from "../components/Footer.astro";
 import { siteConfig } from "../config";
 import "../styles/global.css";
+
+const waypoints = [
+  { id: "hero", code: "00", label: "Intro" },
+  { id: "about", code: "01", label: "Profile" },
+  { id: "projects", code: "02", label: "Games" },
+  { id: "experience", code: "03", label: "Career" },
+  { id: "education", code: "04", label: "Education" },
+];
 ---
 
-<html lang="en">
+<html lang="en" style={`--accent-color: ${siteConfig.accentColor};`}>
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={siteConfig.description} />
+    <meta name="theme-color" content="#090b10" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <title>{siteConfig.name} - {siteConfig.title}</title>
+    <title>{siteConfig.name} — {siteConfig.title}</title>
+    <script is:inline>
+      document.documentElement.classList.add("js-ready");
+    </script>
   </head>
-  <body>
+  <body class="relative min-h-screen">
+    <div class="noise-overlay" aria-hidden="true"></div>
+
+    <!-- Top luminous scroll progress rail -->
+    <div
+      class="fixed top-0 left-0 right-0 z-[70] h-[2px] bg-white/[0.05] pointer-events-none no-print"
+      aria-hidden="true"
+    >
+      <div
+        id="scroll-progress-bar"
+        class="h-full w-full origin-left will-change-transform"
+        style="transform: scaleX(0); background: linear-gradient(90deg, var(--accent-color), #fde68a); box-shadow: 0 0 12px var(--accent-color);"
+      >
+      </div>
+    </div>
+
+    <!-- Desktop Right-Edge Chapter Waypoint HUD -->
+    <aside
+      aria-label="Page sections"
+      class="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden 2xl:flex flex-col items-end gap-3 no-print"
+    >
+      <div class="relative flex flex-col gap-3 py-1">
+        {
+          waypoints.map((wp) => (
+            <a
+              href={`#${wp.id}`}
+              data-waypoint={wp.id}
+              class="waypoint-item group flex items-center gap-2.5 text-right"
+            >
+              <span class="waypoint-label font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)] opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">
+                {wp.code} {wp.label}
+              </span>
+              <span class="waypoint-dot block w-2 h-2 rounded-full border border-white/30 bg-[#090b10] transition-all duration-300 group-hover:border-[var(--accent-color)]" />
+            </a>
+          ))
+        }
+      </div>
+      <span
+        id="scroll-pct-readout"
+        class="font-mono text-[10px] tracking-widest text-white/35 tabular-nums"
+      >
+        00%
+      </span>
+    </aside>
+
     <Header />
-    <section>
+    <main>
       <Hero />
       <About />
       <Projects />
       <Experience />
       <Education />
-    </section>
+    </main>
     <Footer />
+
+    <script>
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      // 1. Staggered scroll reveal with IntersectionObserver
+      const revealEls = Array.from(document.querySelectorAll("[data-reveal]"));
+      if ("IntersectionObserver" in window && !reducedMotion) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.06, rootMargin: "0px 0px -30px 0px" }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add("is-visible"));
+      }
+
+      // 2. Animated stat counters
+      document.querySelectorAll("[data-count-to]").forEach((el) => {
+        const target = Number(el.getAttribute("data-count-to") || "0");
+        const suffix = el.getAttribute("data-count-suffix") || "";
+        if (reducedMotion || !target) {
+          el.textContent = `${target}${suffix}`;
+          return;
+        }
+        const duration = 900;
+        const start = performance.now();
+        const step = (now: number) => {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = `${Math.round(eased * target)}${suffix}`;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+
+      // 3. Cursor spotlight tracking on .spotlight-card elements
+      document.querySelectorAll<HTMLElement>(".spotlight-card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        });
+      });
+
+      // 4. Unified 60fps scroll choreography engine
+      const progressBar = document.getElementById("scroll-progress-bar");
+      const pctReadout = document.getElementById("scroll-pct-readout");
+      const heroGrid = document.getElementById("hero-parallax-grid");
+      const heroGlow = document.getElementById("hero-parallax-glow");
+      const heroScrollCue = document.getElementById("hero-scroll-cue");
+      const expTrack = document.getElementById("experience-timeline-track");
+      const expBeam = document.getElementById("experience-timeline-beam");
+      const expNodes = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-timeline-node]")
+      );
+      const sectionIds = ["hero", "about", "projects", "experience", "education"];
+      const sections = sectionIds
+        .map((id) => document.getElementById(id))
+        .filter(Boolean) as HTMLElement[];
+
+      let ticking = false;
+
+      const updateOnScroll = () => {
+        ticking = false;
+        const scrollY = window.scrollY;
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(Math.max(scrollY / docHeight, 0), 1) : 0;
+
+        // Top progress bar & % readout
+        if (progressBar) {
+          progressBar.style.transform = `scaleX(${progress})`;
+        }
+        if (pctReadout) {
+          pctReadout.textContent = `${String(Math.round(progress * 100)).padStart(2, "0")}%`;
+        }
+
+        // Hero parallax depth & scroll cue fade
+        if (!reducedMotion) {
+          const heroShift = Math.min(scrollY, 900);
+          if (heroGrid) {
+            heroGrid.style.transform = `translate3d(0, ${heroShift * 0.22}px, 0)`;
+          }
+          if (heroGlow) {
+            heroGlow.style.transform = `translate3d(0, ${heroShift * 0.14}px, 0)`;
+          }
+        }
+        if (heroScrollCue) {
+          const cueOpacity = Math.max(0, 1 - scrollY / 180);
+          heroScrollCue.style.opacity = String(cueOpacity);
+        }
+
+        // Experience live scroll-driven timeline fill beam
+        if (expTrack && expBeam) {
+          const rect = expTrack.getBoundingClientRect();
+          const triggerY = window.innerHeight * 0.58;
+          const filledPx = Math.min(
+            Math.max(triggerY - rect.top, 0),
+            rect.height
+          );
+          const ratio = rect.height > 0 ? filledPx / rect.height : 0;
+          expBeam.style.transform = `scaleY(${ratio})`;
+
+          expNodes.forEach((node) => {
+            const nodeRect = node.getBoundingClientRect();
+            const reached = nodeRect.top <= triggerY + 12;
+            node.classList.toggle("is-lit", reached);
+            const card = node.closest("[data-exp-item]");
+            card?.classList.toggle("is-reached", reached);
+          });
+        }
+
+        // Active section scroll spy (synced for Header + Right Waypoint HUD)
+        // Also ensure any revealed element already in or above the viewport is visible
+        revealEls.forEach((el) => {
+          if (
+            !el.classList.contains("is-visible") &&
+            el.getBoundingClientRect().top < window.innerHeight * 0.95
+          ) {
+            el.classList.add("is-visible");
+          }
+        });
+
+        const probeY = scrollY + window.innerHeight * 0.35;
+        let currentId = "hero";
+        for (const sec of sections) {
+          if (sec.offsetTop <= probeY) {
+            currentId = sec.id;
+          }
+        }
+        document.querySelectorAll("[data-nav-link]").forEach((el) => {
+          el.classList.toggle(
+            "is-active",
+            el.getAttribute("data-nav-link") === currentId
+          );
+        });
+        document.querySelectorAll("[data-waypoint]").forEach((el) => {
+          el.classList.toggle(
+            "is-active",
+            el.getAttribute("data-waypoint") === currentId
+          );
+        });
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateOnScroll);
+        }
+      };
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      updateOnScroll();
+    </script>
+
+    <style>
+      .waypoint-item.is-active .waypoint-dot {
+        background-color: var(--accent-color);
+        border-color: var(--accent-color);
+        box-shadow: 0 0 12px var(--accent-color);
+        transform: scale(1.35);
+      }
+
+      .waypoint-item.is-active .waypoint-label {
+        opacity: 1;
+        transform: translateX(0);
+        color: var(--accent-color);
+      }
+    </style>
   </body>
 </html>
